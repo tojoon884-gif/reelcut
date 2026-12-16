@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ReelCut icon: a film strip cut in two, with an orange cut mark between the pieces.
+     Source for icons/reelcut.ico and icons/reelcut-*.png (regenerate with make_icon). -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset="1" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="frame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0f2fe"/>
+      <stop offset="1" stop-color="#7dd3fc"/>
+    </linearGradient>
+    <!-- One piece of film, 92 x 104, drawn at the origin. -->
+    <g id="film">
+      <rect x="0" y="0" width="92" height="104" rx="8" fill="#0f172a"/>
+      <!-- sprocket holes -->
+      <rect x="8"  y="7" width="14" height="12" rx="3" fill="#f8fafc"/>
+      <rect x="39" y="7" width="14" height="12" rx="3" fill="#f8fafc"/>
+      <rect x="70" y="7" width="14" height="12" rx="3" fill="#f8fafc"/>
+      <rect x="8"  y="85" width="14" height="12" rx="3" fill="#f8fafc"/>
+      <rect x="39" y="85" width="14" height="12" rx="3" fill="#f8fafc"/>
+      <rect x="70" y="85" width="14" height="12" rx="3" fill="#f8fafc"/>
+      <!-- picture frames -->
+      <rect x="6"  y="27" width="37" height="50" rx="4" fill="url(#frame)"/>
+      <rect x="49" y="27" width="37" height="50" rx="4" fill="url(#frame)"/>
+    </g>
+  </defs>
+
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)"/>
+
+  <!-- left piece, tilted up; right piece, tilted down -->
+  <use xlink:href="#film" transform="translate(74 128) rotate(-10) scale(0.88) translate(-58 -52)"/>
+  <use xlink:href="#film" transform="translate(182 128) rotate(10) scale(0.88) translate(-34 -52)"/>
+
+  <!-- cut mark -->
+  <line x1="128" y1="40" x2="128" y2="216" stroke="#f59e0b" stroke-width="12"
+        stroke-linecap="round" stroke-dasharray="22 16"/>
+</svg>

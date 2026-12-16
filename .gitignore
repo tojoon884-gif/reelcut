@@ -1,0 +1,6 @@
+build/
+dist/
+*.bak
+build.log
+installer/Output/
+installer/stage/

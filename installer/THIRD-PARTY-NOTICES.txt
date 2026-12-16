@@ -1,0 +1,24 @@
+ReelCut - third-party software
+==============================
+
+ReelCut uses the following software made by others. Each keeps its own license.
+
+Qt 6 (user interface, video playback)
+  Copyright (C) The Qt Company Ltd. and other contributors.
+  Used under the GNU Lesser General Public License version 3 (LGPLv3).
+  Qt is linked dynamically (Qt6*.dll), so you may replace these DLLs with your own build.
+  Source code: https://download.qt.io/official_releases/qt/
+
+FFmpeg libraries (avcodec, avformat, avutil, swresample, swscale DLLs)
+  Shipped with Qt Multimedia, which uses them for video playback in the preview.
+  LGPL version 2.1 or later. Source code: https://ffmpeg.org/download.html
+
+ffmpeg.exe and ffprobe.exe (NOT included)
+  ReelCut runs the ffmpeg and ffprobe programs to read videos and to export. They are not part
+  of ReelCut or its installer: install them yourself, for example with
+      winget install Gyan.FFmpeg.Essentials
+  or put ffmpeg.exe and ffprobe.exe next to reelcut.exe. Common Windows builds of ffmpeg are
+  licensed under the GNU GPL; ReelCut only starts them as separate programs.
+
+Microsoft Visual C++ Redistributable
+  Installed by setup if needed. Copyright (c) Microsoft Corporation.

@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file>reelcut-16.png</file>
+        <file>reelcut-24.png</file>
+        <file>reelcut-32.png</file>
+        <file>reelcut-48.png</file>
+        <file>reelcut-64.png</file>
+        <file>reelcut-128.png</file>
+        <file>reelcut-256.png</file>
+    </qresource>
+</RCC>
