@@ -5,7 +5,7 @@
 ; Installed layout (as made by "cmake --install"):
 ;   {app}\bin\reelcut.exe, reelcut_cli.exe, Qt DLLs, qt.conf
 ;   {app}\plugins\..., {app}\translations\...
-;   {app}\licenses\THIRD-PARTY-NOTICES.txt
+;   {app}\licenses\LICENSE.txt, THIRD-PARTY-NOTICES.txt
 ;
 ; ffmpeg.exe and ffprobe.exe are not bundled (see THIRD-PARTY-NOTICES.txt). ReelCut finds them on
 ; the PATH or next to reelcut.exe; setup says how to get them if they are missing.
@@ -40,7 +40,9 @@ Compression=lzma2/max
 SolidCompression=yes
 LZMANumBlockThreads=4
 WizardStyle=modern
-LicenseFile={#Stage}\licenses\THIRD-PARTY-NOTICES.txt
+; ReelCut's own license on the agreement page, then the third-party notices.
+LicenseFile={#Stage}\licenses\LICENSE.txt
+InfoBeforeFile={#Stage}\licenses\THIRD-PARTY-NOTICES.txt
 CloseApplications=yes
 
 [Tasks]

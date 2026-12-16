@@ -36,6 +36,7 @@ $null = New-Item -ItemType Directory -Force $output
 
 Copy-Item "$DistDir\*" "$stage\app" -Recurse
 Copy-Item $VcRedist $stage
+Copy-Item "$here\..\LICENSE" "$stage\licenses\LICENSE.txt"
 Copy-Item "$here\THIRD-PARTY-NOTICES.txt" "$stage\licenses"
 Get-ChildItem $stage -Recurse -File | Unblock-File
 

@@ -124,4 +124,6 @@ These tests used copies of `t3_build_animation.mp4` (1080p30 H.264, 90 s, a keyf
 
 ## License
 
-There is no license file yet, so all rights are reserved by the author. Third-party parts keep their own licenses; see `installer/THIRD-PARTY-NOTICES.txt`.
+ReelCut is released under the [MIT License](LICENSE). Copyright (c) 2026 Wonjoon Choi.
+
+Third-party parts keep their own licenses; see `installer/THIRD-PARTY-NOTICES.txt`. Qt and its FFmpeg DLLs are LGPL and are linked dynamically. The `ffmpeg.exe` and `ffprobe.exe` programs are not included. ReelCut only starts them as separate programs, so their license (often GPL) does not apply to ReelCut itself.

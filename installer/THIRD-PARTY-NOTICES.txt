@@ -1,7 +1,8 @@
 ReelCut - third-party software
 ==============================
 
-ReelCut uses the following software made by others. Each keeps its own license.
+ReelCut itself is released under the MIT License (see LICENSE.txt). It uses the following
+software made by others. Each keeps its own license.
 
 Qt 6 (user interface, video playback)
   Copyright (C) The Qt Company Ltd. and other contributors.
@@ -18,7 +19,8 @@ ffmpeg.exe and ffprobe.exe (NOT included)
   of ReelCut or its installer: install them yourself, for example with
       winget install Gyan.FFmpeg.Essentials
   or put ffmpeg.exe and ffprobe.exe next to reelcut.exe. Common Windows builds of ffmpeg are
-  licensed under the GNU GPL; ReelCut only starts them as separate programs.
+  licensed under the GNU GPL. ReelCut does not link to them: it only starts them as separate
+  programs, so the GPL covers those programs, not ReelCut, which stays under the MIT License.
 
 Microsoft Visual C++ Redistributable
   Installed by setup if needed. Copyright (c) Microsoft Corporation.
