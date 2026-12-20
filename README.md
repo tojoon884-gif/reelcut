@@ -34,10 +34,10 @@ The result is `dist\ReelCut\bin\reelcut.exe`, with the Qt DLLs beside it. Copy t
 After `build-windows.bat`, run:
 
 ```powershell
-.\installer\make-installer.ps1 -Version 0.1.0
+.\installer\make-installer.ps1 -Version 0.2.0
 ```
 
-It writes `installer\Output\ReelCut-Setup-0.1.0.exe` and `installer\Output\ReelCut-windows-x64.zip`. It needs Inno Setup 6 (`winget install JRSoftware.InnoSetup`) and the Visual C++ runtime installer that comes with Visual Studio 2022.
+It writes `installer\Output\ReelCut-Setup-0.2.0.exe` and `installer\Output\ReelCut-windows-x64.zip`. It needs Inno Setup 6 (`winget install JRSoftware.InnoSetup`) and the Visual C++ runtime installer that comes with Visual Studio 2022.
 
 ## Icon
 

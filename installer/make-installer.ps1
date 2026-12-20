@@ -9,12 +9,12 @@
 # ffmpeg.exe / ffprobe.exe are not bundled; see THIRD-PARTY-NOTICES.txt.
 #
 # Example:
-#   .\installer\make-installer.ps1 -Version 0.1.0
+#   .\installer\make-installer.ps1 -Version 0.2.0
 
 param(
     [string] $DistDir = (Join-Path $PSScriptRoot "..\dist\ReelCut"),
     [string] $VcRedist = "${env:ProgramFiles}\Microsoft Visual Studio\2022\Professional\VC\Redist\MSVC\v143\vc_redist.x64.exe",
-    [string] $Version = "0.1.0"
+    [string] $Version = "0.2.0"
 )
 $ErrorActionPreference = "Stop"
 $here = $PSScriptRoot
