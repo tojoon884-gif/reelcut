@@ -2,6 +2,7 @@
 // lossless/re-encode decision and ffmpeg jobs as the window does.
 //
 //   reelcut_cli [--reencode] [--snap] -o OUT.mp4  FILE [--cut A-B] [--keep A-B] [--speed A-B:S] ...  FILE ...
+//   reelcut_cli --convert FILE.webm ...     (writes FILE.mp4 next to each file)
 //
 // Times are in seconds. --cut removes A-B from the file before it, --keep keeps only A-B.
 // --speed plays A-B at speed S (2 = twice as fast). --snap widens every kept part to keyframes so the export can be lossless.
@@ -44,6 +45,51 @@ int main(int argc, char **argv)
     if (ffmpeg.isEmpty() || ffprobe.isEmpty()) {
         err << "ffmpeg and ffprobe must be on the PATH.\n";
         return 2;
+    }
+
+    Exporter ex;
+    int lastPct = -1, rc = 0;
+    QObject::connect(&ex, &Exporter::jobStarted, [&](const QString &l) { out << l << "\n"; out.flush(); });
+    QObject::connect(&ex, &Exporter::logLine, [&](const QString &l) {
+        if (!l.startsWith('>'))
+            err << "  ffmpeg: " << l << "\n";
+    });
+    QObject::connect(&ex, &Exporter::progress, [&](double f) {
+        const int pct = int(f * 100);
+        if (pct / 10 != lastPct / 10) {
+            out << "  " << pct << "%\n";
+            out.flush();
+        }
+        lastPct = pct;
+    });
+    QObject::connect(&ex, &Exporter::finished, [&](bool ok, const QString &msg) {
+        out << msg << "\n";
+        out.flush();
+        if (!ok)
+            rc = 1;
+        app.quit();
+    });
+
+    if (args.value(0) == "--convert") {
+        if (args.size() < 2) {
+            err << "Usage: reelcut_cli --convert FILE.webm ...\n";
+            return 2;
+        }
+        for (const QString &f : args.mid(1)) {
+            const QString path = QFileInfo(f).absoluteFilePath();
+            const QString target = convertOutputPath(path);
+            const ExportPlan plan = buildConvertPlan(media::probe(ffprobe, path), target);
+            if (!plan.error.isEmpty()) {
+                err << f << ": " << plan.error << "\n";
+                err.flush();
+                rc = 1;
+                continue;
+            }
+            lastPct = -1;
+            ex.start(ffmpeg, plan, target);
+            app.exec();
+        }
+        return rc;
     }
 
     ExportMode mode = ExportMode::Auto;
@@ -91,7 +137,8 @@ int main(int argc, char **argv)
         }
     }
     if (clips.isEmpty() || outPath.isEmpty()) {
-        err << "Usage: reelcut_cli [--reencode] [--snap] -o OUT.mp4 FILE [--cut A-B] [--keep A-B] [--speed A-B:S] ... FILE ...\n";
+        err << "Usage: reelcut_cli [--reencode] [--snap] -o OUT.mp4 FILE [--cut A-B] [--keep A-B] [--speed A-B:S] ... FILE ...\n"
+               "       reelcut_cli --convert FILE.webm ...\n";
         return 2;
     }
 
@@ -116,27 +163,6 @@ int main(int argc, char **argv)
     out << "Output length " << media::formatTime(plan.outputDuration) << "\n";
     out.flush();
 
-    Exporter ex;
-    int lastPct = -1;
-    QObject::connect(&ex, &Exporter::jobStarted, [&](const QString &l) { out << l << "\n"; out.flush(); });
-    QObject::connect(&ex, &Exporter::logLine, [&](const QString &l) {
-        if (!l.startsWith('>'))
-            err << "  ffmpeg: " << l << "\n";
-    });
-    QObject::connect(&ex, &Exporter::progress, [&](double f) {
-        const int pct = int(f * 100);
-        if (pct / 10 != lastPct / 10) {
-            out << "  " << pct << "%\n";
-            out.flush();
-        }
-        lastPct = pct;
-    });
-    int rc = 0;
-    QObject::connect(&ex, &Exporter::finished, [&](bool ok, const QString &msg) {
-        out << msg << "\n";
-        rc = ok ? 0 : 1;
-        app.quit();
-    });
     ex.start(ffmpeg, plan, outPath);
     app.exec();
     return rc;

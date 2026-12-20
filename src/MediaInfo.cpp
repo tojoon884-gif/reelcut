@@ -48,7 +48,7 @@ QString findTool(const QString &name)
     return QStandardPaths::findExecutable(name);
 }
 
-static double parseRate(const QString &r)
+double parseRate(const QString &r)
 {
     const QStringList p = r.split('/');
     if (p.size() == 2) {
@@ -87,8 +87,9 @@ MediaInfo probe(const QString &ffprobe, const QString &path)
             m.height = s.value("height").toInt();
             m.fpsStr = s.value("avg_frame_rate").toString();
             m.fps = parseRate(m.fpsStr);
+            m.baseRateStr = s.value("r_frame_rate").toString();
             if (m.fps <= 0) {
-                m.fpsStr = s.value("r_frame_rate").toString();
+                m.fpsStr = m.baseRateStr;
                 m.fps = parseRate(m.fpsStr);
             }
             streamDuration = s.value("duration").toString().toDouble();
@@ -105,7 +106,8 @@ MediaInfo probe(const QString &ffprobe, const QString &path)
     if (!m.hasVideo)
         m.error = QStringLiteral("The file has no video stream.");
     else if (m.duration <= 0)
-        m.error = QStringLiteral("ffprobe could not tell how long the file is.");
+        m.error = QStringLiteral("The file does not say how long it is (common for videos recorded in a browser). "
+                                 "Convert it to MP4 first, then add the MP4.");
     else
         m.ok = true;
     return m;

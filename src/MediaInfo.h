@@ -15,6 +15,7 @@ struct MediaInfo {
     QString vCodec, vProfile, pixFmt, fpsStr; // fpsStr like "30/1" or "30000/1001"
     int width = 0, height = 0;
     double fps = 0;
+    QString baseRateStr; // ffprobe's r_frame_rate: the lowest rate that can show every frame
 
     QString aCodec;
     int sampleRate = 0, channels = 0;
@@ -43,6 +44,9 @@ QVector<double> parseKeyframes(const QByteArray &csv);
 
 // Blocking helper: probe() plus the keyframe list.
 MediaInfo probeWithKeyframes(const QString &ffprobe, const QString &path);
+
+// "30000/1001" -> 29.97. 0 if it is not a rate.
+double parseRate(const QString &r);
 
 QString formatTime(double seconds, bool withMillis = true);
 

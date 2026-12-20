@@ -43,3 +43,11 @@ LosslessCheck checkLossless(const QVector<PlanItem> &items);
 // and outlive the export.
 ExportPlan buildPlan(const QVector<PlanItem> &items, ExportMode mode, const QString &outPath,
                      const QString &tempDir);
+
+// Convert one whole file to an H.264/AAC MP4 that plays everywhere. Always re-encodes: VP8 can't go
+// into MP4, and many players don't open VP9 or Opus in one. The length may be unknown (0), as in
+// WebM files recorded by a browser; then there is no progress to report.
+ExportPlan buildConvertPlan(const MediaInfo &info, const QString &outPath);
+
+// A free file name for the converted file, next to the source: a.webm -> a.mp4, a_2.mp4, ...
+QString convertOutputPath(const QString &source);

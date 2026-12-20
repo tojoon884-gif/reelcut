@@ -13,6 +13,7 @@ public:
     void start(const QString &ffmpeg, const ExportPlan &plan, const QString &outPath);
     void cancel();
     bool isRunning() const { return m_proc != nullptr; }
+    bool wasCancelled() const { return m_cancelled; }
 
 signals:
     void progress(double fraction);       // 0..1 over all jobs

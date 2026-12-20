@@ -89,7 +89,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent)
         m_progress->setFormat(l + QStringLiteral(" — %p%"));
     });
     connect(m_exporter, &Exporter::logLine, this, &MainWindow::log);
-    connect(m_exporter, &Exporter::finished, this, &MainWindow::onExportFinished);
+    connect(m_exporter, &Exporter::finished, this, [this](bool ok, const QString &msg) {
+        if (m_converting)
+            onConvertFinished(ok, msg);
+        else
+            onExportFinished(ok, msg);
+    });
 
     if (m_ffmpeg.isEmpty() || m_ffprobe.isEmpty()) {
         log(tr("ffmpeg / ffprobe not found. Put them on the PATH or next to reelcut.exe."));
@@ -295,6 +300,7 @@ void MainWindow::buildShortcuts()
     QAction *addA = act(file, tr("&Add clips…"), QKeySequence::Open, [this] { onAddClicked(); }, true);
     file->addSeparator();
     act(file, tr("&Export…"), QKeySequence(Qt::CTRL | Qt::Key_E), [this] { startExport(); });
+    act(file, tr("&Convert WebM to MP4…"), QKeySequence(), [this] { convertWebm(); }, true);
     file->addSeparator();
     act(file, tr("E&xit"), QKeySequence(Qt::ALT | Qt::Key_F4), [this] { close(); });
 
@@ -446,6 +452,11 @@ exact to the frame and any mix of clips works.</li>
 <p>To get a lossless export, press <b>Snap cuts to keyframes</b>: it moves each cut outward to the nearest
 keyframe, so a little more is kept, never less. To always re-encode, pick it in the <b>Mode</b> list.
 <b>Cancel</b> stops an export; no half-written file is left behind.</p>
+
+<h3>Convert WebM to MP4</h3>
+<p><b>File &rarr; Convert WebM to MP4…</b> converts one or more whole WebM files to H.264 + AAC, which plays almost
+everywhere. Each MP4 is saved next to its WebM file with the same name; if that name is taken, a number is added.
+Your clips and cuts are not affected.</p>
 
 <h3>Good to know</h3>
 <ul>
@@ -1034,25 +1045,29 @@ void MainWindow::startExport()
     log(plan.lossless ? tr("=== Export (LOSSLESS, stream copy): %1").arg(plan.why)
                       : tr("=== Export (RE-ENCODE): %1").arg(plan.why));
     m_exportOut = out;
-    for (QWidget *w : m_editWidgets)
-        w->setEnabled(false);
-    for (QAction *a : m_editActions)
-        a->setEnabled(false);
-    m_exportBtn->setEnabled(false);
-    m_cancelBtn->setEnabled(true);
-    m_progress->setValue(0);
+    setExporting(true);
     m_exporter->start(m_ffmpeg, plan, out);
+}
+
+void MainWindow::setExporting(bool on)
+{
+    for (QWidget *w : m_editWidgets)
+        w->setEnabled(!on);
+    for (QAction *a : m_editActions)
+        a->setEnabled(!on);
+    m_cancelBtn->setEnabled(on);
+    if (on) {
+        m_exportBtn->setEnabled(false);
+        m_progress->setValue(0);
+    } else {
+        updatePlanSummary(); // also enables Export again if there is something to export
+    }
 }
 
 void MainWindow::onExportFinished(bool ok, const QString &msg)
 {
     m_tmp.reset();
-    for (QWidget *w : m_editWidgets)
-        w->setEnabled(true);
-    for (QAction *a : m_editActions)
-        a->setEnabled(true);
-    m_cancelBtn->setEnabled(false);
-    updatePlanSummary();
+    setExporting(false);
     log(msg);
     if (!ok) {
         m_progress->setFormat(tr("Failed"));
@@ -1072,6 +1087,89 @@ void MainWindow::onExportFinished(bool ok, const QString &msg)
     box.exec();
     if (box.clickedButton() == show)
         QProcess::startDetached("explorer.exe", {"/select,", QDir::toNativeSeparators(m_exportOut)});
+}
+
+// ---------------------------------------------------------------- convert WebM to MP4
+
+void MainWindow::convertWebm()
+{
+    if (m_converting || m_exporter->isRunning() || m_ffmpeg.isEmpty() || m_ffprobe.isEmpty())
+        return;
+    const QStringList files = QFileDialog::getOpenFileNames(this, tr("Convert WebM to MP4"), QString(),
+                                                            tr("WebM videos (*.webm)"));
+    if (files.isEmpty())
+        return;
+    m_player->pause();
+    m_converting = true;
+    m_convertCancelled = false;
+    m_convertQueue = files;
+    m_converted.clear();
+    m_convertErrors.clear();
+    setExporting(true);
+    convertNext();
+}
+
+void MainWindow::convertNext()
+{
+    while (!m_convertQueue.isEmpty()) {
+        m_convertSource = m_convertQueue.takeFirst();
+        const MediaInfo info = media::probe(m_ffprobe, m_convertSource);
+        const QString out = convertOutputPath(m_convertSource);
+        const ExportPlan plan = buildConvertPlan(info, out);
+        if (!plan.error.isEmpty()) {
+            log(tr("%1: %2").arg(m_convertSource, plan.error));
+            m_convertErrors << tr("%1: %2").arg(QFileInfo(m_convertSource).fileName(), plan.error);
+            continue;
+        }
+        log(tr("=== Convert %1 to %2").arg(m_convertSource, out));
+        m_exportOut = out;
+        m_progress->setRange(0, info.duration > 0 ? 1000 : 0); // 0..0 shows a busy bar: length unknown
+        m_progress->setValue(0);
+        m_exporter->start(m_ffmpeg, plan, out);
+        return;
+    }
+    finishConvert();
+}
+
+void MainWindow::onConvertFinished(bool ok, const QString &msg)
+{
+    log(msg);
+    if (ok)
+        m_converted << m_exportOut;
+    else if (m_exporter->wasCancelled()) {
+        m_convertCancelled = true;
+        m_convertQueue.clear();
+    } else
+        m_convertErrors << tr("%1: %2").arg(QFileInfo(m_convertSource).fileName(), msg);
+    convertNext();
+}
+
+void MainWindow::finishConvert()
+{
+    m_converting = false;
+    setExporting(false);
+    m_progress->setRange(0, 1000);
+    m_progress->setValue(m_converted.isEmpty() ? 0 : 1000);
+    const QString summary = tr("%1 file(s) converted to MP4").arg(m_converted.size());
+    m_progress->setFormat(m_convertCancelled ? tr("Cancelled — %1").arg(summary) : summary);
+    statusBar()->showMessage(m_progress->format());
+    if (m_convertCancelled)
+        return;
+
+    QStringList text{summary + (m_converted.isEmpty() ? QStringLiteral(".") : QStringLiteral(":"))};
+    for (const QString &f : m_converted.mid(0, 10))
+        text << QDir::toNativeSeparators(f);
+    if (m_converted.size() > 10)
+        text << tr("… and %1 more").arg(m_converted.size() - 10);
+    if (!m_convertErrors.isEmpty())
+        text << QString() << tr("Not converted:") << m_convertErrors.mid(0, 10);
+    QMessageBox box(m_convertErrors.isEmpty() ? QMessageBox::Information : QMessageBox::Warning,
+                    tr("Convert WebM to MP4"), text.join('\n'), QMessageBox::Ok, this);
+    box.setTextFormat(Qt::PlainText);
+    QPushButton *show = m_converted.isEmpty() ? nullptr : box.addButton(tr("Show in folder"), QMessageBox::ActionRole);
+    box.exec();
+    if (show && box.clickedButton() == show)
+        QProcess::startDetached("explorer.exe", {"/select,", QDir::toNativeSeparators(m_converted.last())});
 }
 
 // ---------------------------------------------------------------- window

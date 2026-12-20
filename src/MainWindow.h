@@ -81,6 +81,11 @@ private:
     void browseOutput();
     void suggestOutput();
     void startExport();
+    void setExporting(bool on);
+    void convertWebm();
+    void convertNext();
+    void onConvertFinished(bool ok, const QString &msg);
+    void finishConvert();
     void onExportFinished(bool ok, const QString &msg);
     void log(const QString &line);
 
@@ -113,4 +118,9 @@ private:
     Exporter *m_exporter = nullptr;
     std::unique_ptr<QTemporaryDir> m_tmp;
     QString m_exportOut;
+
+    // WebM to MP4 conversion: files still to do, and what happened to the others.
+    bool m_converting = false, m_convertCancelled = false;
+    QStringList m_convertQueue, m_converted, m_convertErrors;
+    QString m_convertSource;
 };

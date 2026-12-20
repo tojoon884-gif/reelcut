@@ -67,6 +67,12 @@ If a shortcut still shows the old icon, Windows is showing a cached copy. Signin
 5. **Check:** on the timeline, green is kept at normal speed, orange is faster and blue is slower (each labelled with its speed, such as "2×"), red is cut out, and the white ticks are keyframes. With *Preview edits* on, playback jumps over the red parts and plays the orange and blue parts at their speed, so you see roughly what the export will be.
 6. **Export** (**Ctrl+E**): pick the output file and press *Export*. The line above the progress bar says before you start whether the export will be lossless or re-encoded, and why.
 
+### Convert WebM to MP4
+
+**File → Convert WebM to MP4…** converts one or more whole WebM files, without adding them to the clip list. Each MP4 is saved next to its WebM file with the same name (`a.webm` → `a.mp4`, or `a_2.mp4` if that exists), so nothing is overwritten.
+
+The conversion always re-encodes, to H.264 (CRF 18) with AAC 192 kbit/s audio, because many players can't open VP8, VP9 or Opus in an MP4. It also works for recordings made in a browser, which often don't store their length; those show a busy bar instead of a percentage. Transparency is lost, because H.264 has none.
+
 ### Lossless or re-encode?
 
 In the default mode (*Lossless when possible*), the editor copies the streams when it can. A copy keeps the original quality and is fast. Two things are needed for that:
@@ -93,9 +99,10 @@ reelcut_cli -o out.mp4 a.mp4 --cut 25-50 b.mp4 --keep 0-10
 reelcut_cli --snap -o out.mp4 a.mp4 --cut 30-60
 reelcut_cli --reencode -o out.mp4 a.mp4 --cut 10.5-20
 reelcut_cli -o out.mp4 a.mp4 --speed 10-20:2 --speed 40-50:0.5
+reelcut_cli --convert a.webm b.webm
 ```
 
-Times are in seconds. `--cut`, `--keep` and `--speed A-B:SPEED` apply to the file before them.
+Times are in seconds. `--cut`, `--keep` and `--speed A-B:SPEED` apply to the file before them. `--convert` writes an MP4 next to each file.
 
 ## Tested
 

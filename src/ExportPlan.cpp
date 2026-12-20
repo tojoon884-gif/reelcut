@@ -256,3 +256,48 @@ ExportPlan buildPlan(const QVector<PlanItem> &items, ExportMode mode, const QStr
     p.why = c.reason;
     return p;
 }
+
+ExportPlan buildConvertPlan(const MediaInfo &info, const QString &outPath)
+{
+    ExportPlan plan;
+    if (!info.hasVideo || info.width < 2 || info.height < 2) {
+        plan.error = info.error.isEmpty() ? QStringLiteral("The file has no video stream.") : info.error;
+        return plan;
+    }
+    if (QFileInfo::exists(outPath)
+        && QFileInfo(info.path).canonicalFilePath() == QFileInfo(outPath).canonicalFilePath()) {
+        plan.error = QStringLiteral("The output file is the input file. Choose another name.");
+        return plan;
+    }
+    plan.why = QStringLiteral("converting to H.264/AAC");
+    plan.outputDuration = info.duration;
+
+    // Use a constant rate high enough to keep every frame. Browser recordings have uneven frame times
+    // and may claim 1000 fps; 60 is enough for those.
+    const double base = media::parseRate(info.baseRateStr);
+    const QString fps = (base >= 1 && base <= 240) ? info.baseRateStr : QStringLiteral("60");
+    // H.264 4:2:0 needs an even size. The size is fixed because a recording can change size midway.
+    const int w = (info.width / 2) * 2, h = (info.height / 2) * 2;
+
+    QStringList a = commonHead();
+    a << "-i" << info.path << "-map" << "0:v:0" << "-map" << "0:a:0?";
+    a << "-vf" << QStringLiteral("scale=%1:%2:force_original_aspect_ratio=decrease,"
+                                 "pad=%1:%2:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=%3,format=yuv420p")
+                      .arg(w).arg(h).arg(fps);
+    a << "-c:v" << "libx264" << "-preset" << "medium" << "-crf" << "18";
+    if (info.hasAudio)
+        a << "-c:a" << "aac" << "-b:a" << "192k";
+    a << "-movflags" << "+faststart" << QDir::toNativeSeparators(outPath);
+    plan.jobs.append({QStringLiteral("Converting %1 to MP4").arg(QFileInfo(info.path).fileName()), a, info.duration});
+    return plan;
+}
+
+QString convertOutputPath(const QString &source)
+{
+    const QFileInfo fi(source);
+    const QDir dir = fi.absoluteDir();
+    QString path = dir.filePath(fi.completeBaseName() + ".mp4");
+    for (int n = 2; QFileInfo::exists(path); ++n)
+        path = dir.filePath(fi.completeBaseName() + QStringLiteral("_%1.mp4").arg(n));
+    return path;
+}
